@@ -7,7 +7,7 @@ my %rowref;
 my @groups;
 my %group_options;
 my @groupmembers;
-print "What is the highest number (grid size)?";
+print "What is the highest number (grid size)? ";
 my $range = <STDIN>;
 chomp $range;
 my $gridsize = $range*$range;
