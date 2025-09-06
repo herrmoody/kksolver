@@ -19,7 +19,7 @@ for (my $g = 2; $g <= $range; $g++ ) {
 # this seems wrong, but x coordinates are on a
 # row, so each is at a different column position,
 # and vice versa
-print "Which operations (list without spaces)?";
+print "Which operations (list without spaces)? ";
 my $ops = <STDIN>;
 chomp $ops;
 for (my $y = 1; $y <= $range; $y++) {
@@ -30,11 +30,11 @@ for (my $y = 1; $y <= $range; $y++) {
 }
 
 while (&hashsum(\%rowref, $gridsize) == 0) {
-    print "Enter total and group (e.g. 46/1.1,1.2,2.1):";
+    print "Enter total and group (e.g. 46/1.1,1.2,2.1): ";
     my $input = <STDIN>;
     chomp $input;
     while ($input !~ /\d+\/\d\.\d(,\d\.\d)*/) {
-        print "Format incorrect ([total]/[row(top to bottom)].[column(left to right)]...).  Type q to quit";
+        print "Format incorrect ([total]/[row(top to bottom)].[column(left to right)]...).  Type q to quit: ";
         $input = <STDIN>;
         chomp $input;
         if ($input eq "q") {
@@ -60,7 +60,7 @@ while (&hashsum(\%rowref, $gridsize) == 0) {
                 push(@{ $groupmembers[$curgroup-1] }, "$y.$x");
             }
         } else {
-            print "Cell $y.$x has already been entered.  To reset grid type 'reset', otherwise hit <enter> to retype total and group";
+            print "Cell $y.$x has already been entered.  To reset grid type 'reset', otherwise hit <enter> to retype total and group: ";
             my $res = <STDIN>;
             chomp $res;
             if ($res eq "reset") {
@@ -123,36 +123,37 @@ while (&printgrid(\%rowans) == 0) {
             my $rangetwo = $rowans{$twoy}{$twox};
             my $num = $groups[$g];
             my ($addone, $addtwo, $subone, $subtwo, $mulone, $multwo, $divone, $divtwo);
-            if (/\+/, $ops) {
+            if ($ops =~ /\+/) {
                 ($addone, $addtwo) = &pairtest($rangeone, $rangetwo, $num, "add");
             }
-            if (/\-/, $ops) {
+            if ($ops =~ /\-/) {
                 ($subone, $subtwo) = &pairtest($rangeone, $rangetwo, $num, "sub");
             }
-            if (/\*/, $ops) {
+            if ($ops =~ /\*/) {
                 ($mulone, $multwo) = &pairtest($rangeone, $rangetwo, $num, "mul");
             }
-            if (/\//, $ops) {
+            if ($ops =~ /\//) {
                 ($divone, $divtwo) = &pairtest($rangeone, $rangetwo, $num, "div");
-                $rowans{$oney}{$onex} = &consolidate($addone, $subone, $mulone, $divone);
-                $rowans{$twoy}{$twox} = &consolidate($addtwo, $subtwo, $multwo, $divtwo);
-                if (length($rowans{$oney}{$onex}) == 1) {
-                    &stripRC("$oney.$onex", $oney, $onex, $rowans{$oney}{$onex}, \%rowans);
-                    &stripRC("$twoy.$twox", $twoy, $twox, $rowans{$oney}{$onex}, \%rowans);
-                } elsif (length($rowans{$oney}{$onex}) == 2 && ($rowans{$oney}{$onex} eq $rowans{$twoy}{$twox})) {
-                    my @nums = split(//, $rowans{$oney}{$onex});
-                    foreach my $num (@nums) {
-                        &stripRC("$oney.$onex,$twoy.$twox", $y, $x, $num, \%rowans);
-                    }
+            }
+            $rowans{$oney}{$onex} = &consolidate($addone, $subone, $mulone, $divone);
+            $rowans{$twoy}{$twox} = &consolidate($addtwo, $subtwo, $multwo, $divtwo);
+            if (length($rowans{$oney}{$onex}) == 1) {
+                &stripRC("$oney.$onex", $oney, $onex, $rowans{$oney}{$onex}, \%rowans);
+                &stripRC("$twoy.$twox", $twoy, $twox, $rowans{$twoy}{$twox}, \%rowans);
+            } elsif (length($rowans{$oney}{$onex}) == 2 && ($rowans{$oney}{$onex} eq $rowans{$twoy}{$twox})) {
+                my @nums = split(//, $rowans{$oney}{$onex});
+                foreach my $num (@nums) {
+                    &stripRC("$oney.$onex,$twoy.$twox", $y, $x, $num, \%rowans);
                 }
             }
         }
 
     }
-    if (&printgrid(\%rowans) == -1) {
+    my $curstate = &printgrid(\%rowans);
+    if ($curstate == -1) {
         print "\nPuzzle not solvable.\n";
         exit;
-    } else {
+    } elsif ($curstate == 1) {
         &printgrid(\%rowans);
         print "\nDone.\n";
         exit;
@@ -185,7 +186,9 @@ sub stripRC {
         for (my $row = 1; $row <= $count; $row++) {
             my $cell = "$row\.$x";
             if ($safe !~ /$cell/) {
-                $ansref->{$x}->{$row} =~ s/$num//;
+                if ($ansref->{$row}->{$x} =~ /$num/) {
+                    $ansref->{$row}->{$x} =~ s/$num//;
+                }
             }
         }
     }
@@ -193,7 +196,9 @@ sub stripRC {
         for (my $col = 1; $col <= $count; $col++) {
             my $cell = "$y\.$col";
             if ($safe !~ /$cell/) {
-                $ansref->{$y}->{$col} =~ s/$num//;
+                if ($ansref->{$y}->{$col} =~ /$num/) {
+                    $ansref->{$y}->{$col} =~ s/$num//;
+                }
             }
         }
     }
@@ -294,7 +299,7 @@ sub printgrid {
     # there's been an error (no number possible for a cell)
     my $numcount = 0;
     my ($gridref) = @_;
-    #system("clear");
+    system("clear");
     my $grid = keys %{$gridref};
     for (my $y = 1; $y <= $grid; $y++) {
         for (my $x =1; $x <= $grid; $x++) {
@@ -333,7 +338,7 @@ sub printgrid {
     foreach my $x (%colindx) {
         foreach my $digit (%{$colindx{$x}}) {
             if (length($colindx{$x}{$digit}) == 1) {
-                my $x = $colindx{$x}{$digit};
+                my $y = $colindx{$x}{$digit};
                 if (length($gridref->{$y}{$x}) > 1) {
                     &stripRC("$y.$x", 0, $x, $digit, $gridref);                       
                 }
@@ -341,19 +346,15 @@ sub printgrid {
         }
     }
     my $finished = $range*$range;
-    print "count = $numcount/finished = $finished";
     if ($finished == $numcount) {
         #the numbers in the grid match the number of cells
         return 1;
-        print "/1\n";
     }
     elsif ($finished < $numcount) {
         #the numbers in the grid are more than the number of cells 
         return 0;
-        print "/0\n";
     } else {
         #the numbers in the grid are fewer than the number of cells
         return -1;
-        print "/-1\n";
     }
 }
